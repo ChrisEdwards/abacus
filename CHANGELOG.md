@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `view.mode` config key: `last` (default), or `all`, `active`, `ready` for a fixed startup view (ab-4w0g, #50)
 
 ### Changed
-- Building from source now requires Go 1.26 or later
+- Building from source now requires Go 1.27 or later
 
 ## [0.12.0] - 2026-06-14
 
