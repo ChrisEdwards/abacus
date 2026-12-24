@@ -62,9 +62,11 @@ jobs:
 
       - name: Install br
         if: matrix.backend == 'br'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # Get latest version tag and download
-          VERSION_TAG=$(curl -fsSL https://api.github.com/repos/Dicklesworthstone/beads_rust/releases/latest | grep '"tag_name"' | sed -E 's/.*"([^"]+)".*/\1/')
+          # Get latest version tag (authenticated to avoid API rate limits) and download
+          VERSION_TAG=$(gh release view --repo Dicklesworthstone/beads_rust --json tagName --jq .tagName)
           VERSION=${VERSION_TAG#v}
           curl -fsSLO "https://github.com/Dicklesworthstone/beads_rust/releases/download/${VERSION_TAG}/br-${VERSION}-linux_amd64.tar.gz"
           curl -fsSLO "https://github.com/Dicklesworthstone/beads_rust/releases/download/${VERSION_TAG}/br-${VERSION}-linux_amd64.tar.gz.sha256"

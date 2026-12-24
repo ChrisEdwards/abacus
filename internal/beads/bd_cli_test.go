@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -14,6 +15,11 @@ import (
 // file isn't fully written/synced before exec.CommandContext tries to execute it.
 func writeTestScript(t *testing.T, path, content string) {
 	t.Helper()
+
+	// Block forks while the script is open for writing. A child forked by a parallel
+	// test would inherit the descriptor and make exec fail with "text file busy".
+	syscall.ForkLock.RLock()
+	defer syscall.ForkLock.RUnlock()
 
 	// Create file with executable permissions from the start
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o755)
