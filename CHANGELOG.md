@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-24
+
 ### Added
 - abacus reopens each project in the view mode you last used, saved as `view.last` in `.abacus/config.yaml` (ab-o27c)
 - `view.mode` config key: `last` (default), or `all`, `active`, `ready` for a fixed startup view (ab-4w0g, #50)
