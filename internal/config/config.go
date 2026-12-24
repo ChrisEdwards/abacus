@@ -39,14 +39,17 @@ const (
 
 	// Layout
 	KeyLayoutMode = "layout.mode" // "wide" (default) or "tall"
-	KeyViewMode   = "view.mode"   // Startup view: "all" (default), "active" or "ready"
+	KeyViewMode   = "view.mode"   // Startup view: "last" (default), "all", "active" or "ready"
+	KeyViewLast   = "view.last"   // View mode saved on v/V, restored when view.mode is "last"
 )
 
 const (
 	// DefaultAutoRefreshSeconds is the default auto-refresh interval in seconds.
 	// Exported so UI can use same default as fallback.
 	DefaultAutoRefreshSeconds = 10
-	envPrefix                 = "AB"
+	// ViewModeLast is the view.mode value that restores the last used view.
+	ViewModeLast = "last"
+	envPrefix    = "AB"
 )
 
 type initSettings struct {
@@ -307,7 +310,7 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault(KeyBeadsBackend, "")                     // Empty means auto-detect
 	v.SetDefault(KeyBdUnsupportedVersionWarnShown, false) // One-time warning not yet shown
 	v.SetDefault(KeyLayoutMode, "wide")
-	v.SetDefault(KeyViewMode, "all")
+	v.SetDefault(KeyViewMode, ViewModeLast)
 }
 
 func getViper() (*viper.Viper, error) {

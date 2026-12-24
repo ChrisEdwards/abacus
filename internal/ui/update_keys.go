@@ -2,9 +2,11 @@ package ui
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"abacus/internal/config"
+	"abacus/internal/debug"
 	"abacus/internal/ui/theme"
 	"abacus/internal/update"
 
@@ -185,12 +187,10 @@ func (m *App) handleGlobalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case key.Matches(msg, m.keys.ThemePrev):
 		return m.handleThemeKey(false)
 	case key.Matches(msg, m.keys.CycleViewMode):
-		m.viewMode = m.viewMode.Next()
-		m.recalcVisibleRows()
+		m.setViewMode(m.viewMode.Next())
 		return m, nil
 	case key.Matches(msg, m.keys.CycleViewModeBack):
-		m.viewMode = m.viewMode.Prev()
-		m.recalcVisibleRows()
+		m.setViewMode(m.viewMode.Prev())
 		return m, nil
 	case key.Matches(msg, m.keys.ToggleColumns):
 		return m.handleToggleColumnsKey()
@@ -476,5 +476,17 @@ func (m *App) startUpdate() tea.Cmd {
 		// Use the download URL discovered by the checker if available
 		err := updater.UpdateWithURL(ctx, version, downloadURL)
 		return appUpdateCompleteMsg{err: err}
+	}
+}
+
+// setViewMode switches the view filter and remembers it for the next launch.
+func (m *App) setViewMode(mode ViewMode) {
+	m.viewMode = mode
+	m.recalcVisibleRows()
+	if m.saveViewMode == nil {
+		return
+	}
+	if err := m.saveViewMode(strings.ToLower(mode.String())); err != nil {
+		debug.Logf("save view mode: %v", err)
 	}
 }

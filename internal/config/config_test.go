@@ -636,7 +636,7 @@ func TestViewModeConfig(t *testing.T) {
 		yaml string
 		want string
 	}{
-		{name: "default", yaml: "", want: "all"},
+		{name: "default", yaml: "", want: "last"},
 		{name: "nested", yaml: "view:\n  mode: active\n", want: "active"},
 		{name: "dotted", yaml: "view.mode: ready\n", want: "ready"},
 	}
@@ -658,6 +658,36 @@ func TestViewModeConfig(t *testing.T) {
 				t.Fatalf("view mode = %q, want %q", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestSaveViewLast(t *testing.T) {
+	reset()
+	t.Cleanup(reset)
+
+	tmp := t.TempDir()
+	if err := os.Mkdir(filepath.Join(tmp, ".beads"), 0o750); err != nil {
+		t.Fatalf("mkdir: %v", err)
+	}
+	projectCfg := filepath.Join(tmp, ".abacus", "config.yaml")
+	if err := os.Mkdir(filepath.Dir(projectCfg), 0o750); err != nil {
+		t.Fatalf("mkdir: %v", err)
+	}
+	if err := os.WriteFile(projectCfg, []byte("view:\n  mode: last\ntheme: dracula\n"), 0o600); err != nil {
+		t.Fatalf("write config: %v", err)
+	}
+	t.Chdir(tmp)
+
+	if err := SaveViewLast("ready"); err != nil {
+		t.Fatalf("SaveViewLast returned error: %v", err)
+	}
+	if err := Initialize(WithUserConfig(filepath.Join(tmp, "user.yaml"))); err != nil {
+		t.Fatalf("Initialize returned error: %v", err)
+	}
+	for key, want := range map[string]string{KeyViewLast: "ready", KeyViewMode: "last", KeyTheme: "dracula"} {
+		if got := GetString(key); got != want {
+			t.Errorf("%s = %q, want %q", key, got, want)
+		}
 	}
 }
 

@@ -2,6 +2,7 @@ package ui
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 
@@ -646,5 +647,58 @@ func TestNewAppLoadsViewModeFromConfig(t *testing.T) {
 				t.Errorf("visible rows = %d, want %d", len(app.visibleRows), tt.wantRows)
 			}
 		})
+	}
+}
+
+func TestNewAppRestoresLastViewMode(t *testing.T) {
+	tests := []struct {
+		name string
+		mode string
+		last string
+		want ViewMode
+	}{
+		{name: "last restores saved view", mode: "last", last: "ready", want: ViewModeReady},
+		{name: "nothing saved", mode: "last", last: "", want: ViewModeAll},
+		{name: "invalid saved view", mode: "last", last: "bogus", want: ViewModeAll},
+		{name: "fixed mode wins", mode: "active", last: "ready", want: ViewModeActive},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cleanup := config.ResetForTesting(t)
+			defer cleanup()
+			for key, value := range map[string]string{config.KeyViewMode: tt.mode, config.KeyViewLast: tt.last} {
+				if err := config.Set(key, value); err != nil {
+					t.Fatalf("failed to set config: %v", err)
+				}
+			}
+			mock := beads.NewMockClient()
+			mock.ExportFn = func(context.Context) ([]beads.FullIssue, error) {
+				return []beads.FullIssue{{ID: "ab-001", Title: "Open", Status: "open"}}, nil
+			}
+
+			app, err := NewApp(Config{Client: mock})
+			if err != nil {
+				t.Fatalf("NewApp failed: %v", err)
+			}
+			if app.viewMode != tt.want {
+				t.Errorf("viewMode = %v, want %v", app.viewMode, tt.want)
+			}
+		})
+	}
+}
+
+func TestViewModeKeysSaveLastView(t *testing.T) {
+	var saved []string
+	app := &App{
+		keys:         DefaultKeyMap(),
+		saveViewMode: func(mode string) error { saved = append(saved, mode); return nil },
+	}
+
+	for _, r := range []rune{'v', 'v', 'V'} {
+		app.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+	}
+
+	if got, want := strings.Join(saved, ","), "active,ready,active"; got != want {
+		t.Errorf("saved views = %q, want %q", got, want)
 	}
 }

@@ -279,7 +279,7 @@ export AB_SKIP_UPDATE_CHECK=true
 | Action | Keys | Description |
 |--------|------|-------------|
 | Cycle Theme | `t/T` | Cycle through themes (forward/backward) |
-| Cycle View | `v/V` | Cycle view modes (All/Active/Ready) |
+| Cycle View | `v/V` | Cycle view modes (All/Active/Ready), remembered per project |
 | Refresh | `r` | Manual refresh |
 | Help | `?` | Show keyboard shortcuts overlay |
 
@@ -308,7 +308,7 @@ beads:
 output:
   format: rich
 view:
-  mode: all  # startup view: all, active, or ready
+  mode: last  # startup view: last (restores your previous view), all, active, or ready
 database:
   path: .beads/beads.db
 skip-version-check: false

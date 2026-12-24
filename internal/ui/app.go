@@ -95,9 +95,18 @@ func parseViewMode(name string) ViewMode {
 		}
 	}
 	if name != "" {
-		debug.Logf("unknown %s %q, using %q", config.KeyViewMode, name, ViewModeAll)
+		debug.Logf("unknown view mode %q, using %q", name, ViewModeAll)
 	}
 	return ViewModeAll
+}
+
+// startupViewMode resolves the configured view mode, restoring the saved one for "last".
+func startupViewMode() ViewMode {
+	name := config.GetString(config.KeyViewMode)
+	if strings.EqualFold(strings.TrimSpace(name), config.ViewModeLast) {
+		name = config.GetString(config.KeyViewLast)
+	}
+	return parseViewMode(name)
 }
 
 // Config configures the UI application.
@@ -141,6 +150,8 @@ type App struct {
 	searching  bool
 	filterText string
 	viewMode   ViewMode // Current view filter mode (All, Active, Ready)
+	// saveViewMode persists the view chosen with v/V; nil disables saving.
+	saveViewMode func(mode string) error
 	// filterCollapsed tracks nodes explicitly collapsed while a search filter is active.
 	filterCollapsed map[string]bool
 	// filterForcedExpanded tracks nodes temporarily expanded to surface filter matches.
@@ -360,7 +371,8 @@ func NewApp(cfg Config) (*App, error) {
 		keys:            DefaultKeyMap(),
 		sessionStart:    time.Now(),
 		updateChan:      cfg.UpdateChan,
-		viewMode:        parseViewMode(config.GetString(config.KeyViewMode)),
+		viewMode:        startupViewMode(),
+		saveViewMode:    config.SaveViewLast,
 	}
 	if dbErr != nil {
 		app.lastRefreshStats = fmt.Sprintf("refresh unavailable: %v", dbErr)
