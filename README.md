@@ -307,6 +307,8 @@ beads:
   backend: br  # or bd (auto-detected if not set)
 output:
   format: rich
+view:
+  mode: all  # startup view: all, active, or ready
 database:
   path: .beads/beads.db
 skip-version-check: false

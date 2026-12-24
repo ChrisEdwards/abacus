@@ -5,10 +5,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"abacus/internal/beads"
 	"abacus/internal/config"
+	"abacus/internal/debug"
 	"abacus/internal/graph"
 	"abacus/internal/update"
 
@@ -82,6 +84,20 @@ func (v ViewMode) Next() ViewMode {
 // Prev returns the previous view mode in the cycle.
 func (v ViewMode) Prev() ViewMode {
 	return ViewMode((int(v) + int(viewModeCount) - 1) % int(viewModeCount))
+}
+
+// parseViewMode converts a configured view mode name, falling back to ViewModeAll.
+func parseViewMode(name string) ViewMode {
+	name = strings.TrimSpace(name)
+	for mode := ViewModeAll; mode < viewModeCount; mode++ {
+		if strings.EqualFold(name, mode.String()) {
+			return mode
+		}
+	}
+	if name != "" {
+		debug.Logf("unknown %s %q, using %q", config.KeyViewMode, name, ViewModeAll)
+	}
+	return ViewModeAll
 }
 
 // Config configures the UI application.
@@ -344,6 +360,7 @@ func NewApp(cfg Config) (*App, error) {
 		keys:            DefaultKeyMap(),
 		sessionStart:    time.Now(),
 		updateChan:      cfg.UpdateChan,
+		viewMode:        parseViewMode(config.GetString(config.KeyViewMode)),
 	}
 	if dbErr != nil {
 		app.lastRefreshStats = fmt.Sprintf("refresh unavailable: %v", dbErr)

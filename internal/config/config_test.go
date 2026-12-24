@@ -630,6 +630,37 @@ func TestLayoutModeDefault(t *testing.T) {
 	}
 }
 
+func TestViewModeConfig(t *testing.T) {
+	tests := []struct {
+		name string
+		yaml string
+		want string
+	}{
+		{name: "default", yaml: "", want: "all"},
+		{name: "nested", yaml: "view:\n  mode: active\n", want: "active"},
+		{name: "dotted", yaml: "view.mode: ready\n", want: "ready"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			reset()
+			t.Cleanup(reset)
+
+			tmp := t.TempDir()
+			userCfg := filepath.Join(tmp, "user.yaml")
+			if err := os.WriteFile(userCfg, []byte(tt.yaml), 0o600); err != nil {
+				t.Fatalf("write config: %v", err)
+			}
+			if err := Initialize(WithWorkingDir(tmp), WithUserConfig(userCfg)); err != nil {
+				t.Fatalf("Initialize returned error: %v", err)
+			}
+
+			if got := GetString(KeyViewMode); got != tt.want {
+				t.Fatalf("view mode = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func contains(s, substr string) bool {
 	return len(s) >= len(substr) && (s == substr || len(s) > 0 && containsHelper(s, substr))
 }

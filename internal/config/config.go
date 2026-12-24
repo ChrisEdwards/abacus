@@ -39,6 +39,7 @@ const (
 
 	// Layout
 	KeyLayoutMode = "layout.mode" // "wide" (default) or "tall"
+	KeyViewMode   = "view.mode"   // Startup view: "all" (default), "active" or "ready"
 )
 
 const (
@@ -306,6 +307,7 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault(KeyBeadsBackend, "")                     // Empty means auto-detect
 	v.SetDefault(KeyBdUnsupportedVersionWarnShown, false) // One-time warning not yet shown
 	v.SetDefault(KeyLayoutMode, "wide")
+	v.SetDefault(KeyViewMode, "all")
 }
 
 func getViper() (*viper.Viper, error) {

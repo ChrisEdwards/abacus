@@ -604,3 +604,47 @@ func TestNewAppDefaultsToWideLayout(t *testing.T) {
 		t.Errorf("expected LayoutWide by default, got %v", app.layout)
 	}
 }
+
+func TestNewAppLoadsViewModeFromConfig(t *testing.T) {
+	tests := []struct {
+		value    string
+		wantMode ViewMode
+		wantRows int
+	}{
+		{value: "all", wantMode: ViewModeAll, wantRows: 3},
+		{value: "active", wantMode: ViewModeActive, wantRows: 2},
+		{value: "ready", wantMode: ViewModeReady, wantRows: 1},
+		{value: " Active ", wantMode: ViewModeActive, wantRows: 2},
+		{value: "bogus", wantMode: ViewModeAll, wantRows: 3},
+		{value: "", wantMode: ViewModeAll, wantRows: 3},
+	}
+	for _, tt := range tests {
+		t.Run(tt.value, func(t *testing.T) {
+			cleanup := config.ResetForTesting(t)
+			defer cleanup()
+			if err := config.Set(config.KeyViewMode, tt.value); err != nil {
+				t.Fatalf("failed to set config: %v", err)
+			}
+
+			mock := beads.NewMockClient()
+			mock.ExportFn = func(context.Context) ([]beads.FullIssue, error) {
+				return []beads.FullIssue{
+					{ID: "ab-001", Title: "Open", Status: "open"},
+					{ID: "ab-002", Title: "Started", Status: "in_progress"},
+					{ID: "ab-003", Title: "Done", Status: "closed"},
+				}, nil
+			}
+
+			app, err := NewApp(Config{Client: mock})
+			if err != nil {
+				t.Fatalf("NewApp failed: %v", err)
+			}
+			if app.viewMode != tt.wantMode {
+				t.Errorf("viewMode = %v, want %v", app.viewMode, tt.wantMode)
+			}
+			if len(app.visibleRows) != tt.wantRows {
+				t.Errorf("visible rows = %d, want %d", len(app.visibleRows), tt.wantRows)
+			}
+		})
+	}
+}
