@@ -3,7 +3,7 @@
 A powerful terminal UI for visualizing and navigating [Beads](https://github.com/steveyegge/beads) issue tracking databases.
 
 [![Latest Release](https://img.shields.io/github/v/release/ChrisEdwards/abacus)](https://github.com/ChrisEdwards/abacus/releases)
-[![Go Version](https://img.shields.io/badge/go-1.25.3%2B-blue.svg)](https://golang.org/dl/)
+[![Go Version](https://img.shields.io/badge/go-1.26%2B-blue.svg)](https://golang.org/dl/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 
 ## Overview
@@ -111,7 +111,7 @@ Key differences:
   - [**beads_rust (br)**](https://github.com/Dicklesworthstone/beads_rust) — Recommended for new projects
   - [**beads (bd)**](https://github.com/steveyegge/beads) — Supported at v0.38.0 for existing projects
   - Abacus auto-detects which backend is available and prompts if both are present
-- Go 1.25.3 or later (only required for `go install` or building from source)
+- Go 1.26 or later (only required for `go install` or building from source)
 
 ### Installation
 
