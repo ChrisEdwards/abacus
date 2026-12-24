@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Building from source now requires Go 1.27 or later
+- Updated dependencies, including the SQLite driver and terminal UI libraries
+
+### Fixed
+- The detail pane no longer uses dark theme colors on light terminals
+- Backspace on an empty search now exits search mode
 
 ## [0.12.0] - 2026-06-14
 
